@@ -1,2 +1,38 @@
-# Kratos
-Face Recognition Demo
+# FaceMatch Studio
+
+A polished, local-only face matching demo for learning and evaluation with consenting participants. The app uses OpenCV Haar cascades to detect a single face and OpenCV's LBPH recognizer to compare it with locally enrolled face crops. It is an original implementation and is not affiliated with Tentosoft.
+
+## Features
+
+- Enroll and remove a participant using a clear photo.
+- Compare a test photo against the locally enrolled set.
+- Keep enrolled face crops on the same computer as the app.
+- Require an explicit permission checkbox before enrollment.
+- Restrict uploads to 8 MB and require exactly one detected face.
+- Use CSRF tokens for state-changing forms.
+- Responsive interface with accessible labels and keyboard focus states.
+
+## Run locally
+
+Requires Python 3.10 or newer.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open <http://127.0.0.1:5000>. The server binds to loopback only. Enrolled face crops are saved under `data/enrolled/`; use the Delete button to remove them. That folder is excluded from Git.
+
+## Project files
+
+- `app.py` — Flask routes, local face processing, and consent/CSRF checks.
+- `templates/index.html` — accessible application interface.
+- `static/style.css` — responsive visual design.
+- `requirements.txt` — Python dependencies.
+
+## Limitations and responsible use
+
+This is an educational prototype, not a production identity system. LBPH is sensitive to lighting, pose, camera quality, and image conditions. The displayed distance is not a probability, and the included threshold is only a rough heuristic. Do not use this for CCTV surveillance, access control, employment, or other consequential decisions. Only process photos of adults who have explicitly agreed and that you have permission to use.
+
