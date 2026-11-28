@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b32">
+  <title>FaceMatch Studio · Local face matching</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="FaceMatch Studio home">
+        <span class="brand-mark" aria-hidden="true">◉</span>
+        <span>FaceMatch <span class="brand-light">Studio</span></span>
+      </a>
+      <span class="local-pill"><i class="status-dot"></i> LOCAL SESSION</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Private by design</div>
+      <h1>Face matching, kept on your device.</h1>
+      <p>Enroll a consenting participant, then compare a single photo against your local demo set. No cloud account or external recognition API.</p>
+      <div class="hero-tags"><span>OpenCV LBPH</span><span>Loopback only</span><span>Delete profiles anytime</span></div>
+    </section>
+
+    <aside class="notice" aria-label="Consent and appropriate use">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <p><strong>Consent and appropriate use.</strong> Only use photos of adults who have explicitly agreed. This educational prototype can be inaccurate. Do not use it for CCTV surveillance, access control, employment, or other consequential decisions.</p>
+    </aside>
+
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<div class="flash" role="status">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% if result %}
+      <div class="result" role="status">
+        <span class="result-icon" aria-hidden="true">✦</span>
+        <div><div class="result-title">{{ result.title }}</div><div class="result-detail">{{ result.detail }}</div></div>
+      </div>
+    {% endif %}
+
+    <div class="section-head">
+      <div><h2>Workspace</h2><p>Enroll a person or compare a test image.</p></div>
+      <span class="count-pill">{{ people|length }} enrolled</span>
+    </div>
+
+    <main class="cards">
+      <section class="card">
+        <div class="card-top"><span class="card-icon" aria-hidden="true">＋</span><h3>Enroll participant</h3></div>
+        <p class="card-desc">A clear, front-facing photo works best. Only the detected face crop is retained.</p>
+        <form action="{{ url_for('enroll') }}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="field-label" for="name">Display name</label>
+          <input class="text-input" id="name" name="name" maxlength="48" placeholder="e.g. Alex" autocomplete="off" required>
+          <label class="field-label" for="enroll_photo">Participant photo</label>
+          <input class="file-input" id="enroll_photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+          <small class="hint">JPG, PNG, or WebP · max 8 MB · one face only</small>
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I have permission to process this person's photo for this local demo.</span></label>
+          <button class="button" type="submit">Enroll face <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-top"><span class="card-icon" aria-hidden="true">⌕</span><h3>Compare a photo</h3></div>
+        <p class="card-desc">Compare one detected face against participant profiles saved in this local app.</p>
+        <form action="{{ url_for('match') }}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="field-label" for="query_photo">Photo to compare</label>
+          <input class="file-input" id="query_photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+          <small class="hint">The comparison photo is processed but not saved.</small>
+          <button class="button" type="submit">Compare locally <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+    </main>
+
+    <section class="card profiles">
+      <div class="section-head section-head-compact"><div><h2>Enrolled participants</h2><p>Face crops remain on this computer.</p></div></div>
+      {% if people %}
+        <ul class="profile-list">
+          {% for person in people %}
+            <li class="profile">
+              <span class="person"><span class="avatar">{{ person[:1]|upper }}</span>{{ person }}</span>
+              <form action="{{ url_for('delete_person', name=person) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="delete" type="submit" aria-label="Delete {{ person }}">Delete</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}<div class="empty">Your local participant list is empty. Enrolled faces will appear here.</div>{% endif %}
+    </section>
+
+    <footer class="footer"><span><strong>FaceMatch Studio</strong> · Educational prototype</span><span>Local only · Not for consequential decisions</span></footer>
+  </div>
+</body>
+</html>
+
