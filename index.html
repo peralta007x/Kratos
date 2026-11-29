@@ -142,7 +142,7 @@ async function loadQuakes(period){
     if(!Array.isArray(data.features))throw new Error('The feed format was not recognized.');
     const features=data.features.slice(0,8);
     globeEvents=features.map(feature=>{const props=feature.properties||{},coordinates=feature.geometry?.coordinates||[];return{place:props.place||'Location not provided',mag:Number.isFinite(props.mag)?Number(props.mag):0,timeLabel:props.time?new Date(props.time).toISOString().replace('T',' ').slice(0,16)+' UTC':'time unavailable',time:props.time||0,lat:Number(coordinates[1]),lng:Number(coordinates[0]),url:props.url}}).filter(event=>Number.isFinite(event.lat)&&Number.isFinite(event.lng));
-    if(publicGlobe){publicGlobe.pointsData(globeEvents).ringsData(globeEvents);globeInfo.textContent=`Showing ${globeEvents.length} public earthquake events · select a marker for details.`}
+    if(publicGlobe){publicGlobe.pointsData(globeEvents).ringsData(globeEvents);if(globeEvents.length){const latest=globeEvents[0];publicGlobe.pointOfView({lat:latest.lat,lng:latest.lng,altitude:2},900);globeInfo.textContent=`Showing ${globeEvents.length} events · centered on the most recent: ${latest.place}. Select any marker for details.`}else{globeInfo.textContent='No earthquake events were returned for this time window.'}}
     features.forEach((feature,index)=>{
       const props=feature.properties||{},event=globeEvents.find(candidate=>candidate.url===props.url),row=document.createElement('div'),copy=document.createElement('div'),place=document.createElement('div'),time=document.createElement('div'),mag=document.createElement('span');
       row.className='quake-row';copy.className='quake-copy';place.className='quake-place';time.className='quake-time';mag.className='quake-mag';
