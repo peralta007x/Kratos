@@ -14,6 +14,18 @@ The dashboard includes an original, local graph view for browsing fictional site
 
 The repository also includes the separate local FaceMatch Studio learning prototype described below. GitHub Pages serves only the static Aegis Ops demo; the Python app is not hosted by GitHub Pages.
 
+## Start the dashboard with Docker
+
+The public Aegis Ops dashboard runs without API keys or a `.env` file. With Docker Desktop installed, from this directory run:
+
+```powershell
+docker compose up --build
+```
+
+Open <http://localhost:3000>. Compose maps host port 3000 to the Nginx container serving `index.html`; it does not show the Nginx welcome page. Stop it with `Ctrl+C`, or run `docker compose down` in another terminal. To choose another host port, copy `.env.example` to `.env` and change `APP_PORT`.
+
+GitHub repository visibility is public. The static app source is an original, single-page implementation with the interactive globe, public hazard feeds, simulated camera schematics, and synthetic ontology explorer. It contains no required secrets. Loading USGS/NASA data requires an internet connection in the browser.
+
 A polished, local-only face matching demo for learning and evaluation with consenting participants. The app uses OpenCV Haar cascades to detect a single face and OpenCV's LBPH recognizer to compare it with locally enrolled face crops. It is an original implementation and is not affiliated with Tentosoft.
 
 ## Features
