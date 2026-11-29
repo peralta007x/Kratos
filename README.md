@@ -2,9 +2,9 @@
 
 ## Live website
 
-[Open the Aegis Ops situational-awareness demo](https://peralta007x.github.io/Kratos/). It is a static presentation prototype with synthetic scenario data, interactive event filtering, and an interactive globe that plots recent USGS earthquakes on demand. Selecting a marker focuses the globe and shows its source details.
+[Open the Aegis Ops situational-awareness demo](https://peralta007x.github.io/Kratos/). It is a static presentation prototype with synthetic scenario data, interactive event filtering, and an interactive globe that plots recent USGS earthquakes and NASA EONET natural-event locations on demand. Selecting a marker focuses the globe and shows its source details.
 
-The public globe is inspired by the 3D globe interaction in [God's Eye View](https://godseyeview.ai/) and uses [globe.gl](https://globe.gl/) with NASA Blue Marble imagery. It is an original feature and does not embed or import God's Eye View feeds. The globe displays public earthquake events from the [USGS GeoJSON feeds](https://earthquake.usgs.gov/earthquakes/feed/); it does not query people or private information. The camera-wall section contains schematic demo scenes only; there are no live camera feeds, identity matching, aircraft, or vessel tracking.
+The public globe is inspired by the 3D globe interaction in [God's Eye View](https://godseyeview.ai/) and uses [globe.gl](https://globe.gl/) with NASA Blue Marble imagery. It is an original feature and does not embed or import God's Eye View feeds. The globe displays public events from the [USGS GeoJSON feeds](https://earthquake.usgs.gov/earthquakes/feed/) and [NASA EONET](https://eonet.gsfc.nasa.gov/docs/v3); it does not query people or private information. The camera-wall section contains schematic demo scenes only; there are no live camera feeds, identity matching, aircraft, or vessel tracking.
 
 The demo includes source-literacy and general civilian safety notes. It does not provide military or tactical guidance, or copy code from other projects.
 
