@@ -11,6 +11,7 @@
     @media(max-width:1050px){.app{grid-template-columns:190px minmax(0,1fr)}.content-grid{grid-template-columns:1fr}.content-grid .panel:nth-child(2){display:grid;grid-template-columns:1fr 1fr}.content-grid .panel:nth-child(2) .panel-head{grid-column:1/-1}.feed-list{display:grid;grid-template-columns:1fr 1fr}.feed-item:nth-child(odd){padding-right:10px}.feed-item:nth-child(even){padding-left:10px}.lower-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:700px){.app{display:block}.sidebar{display:none}.main{padding:15px 12px 28px}.topbar{padding-bottom:12px}.mobile-menu{display:block;background:#142237;border:1px solid var(--line);color:#c7d5e5;border-radius:6px;padding:6px 9px}.topbar-left{display:flex;align-items:center;gap:9px}.page-head{align-items:start;flex-direction:column;margin:19px 0 13px}.page-head h1{font-size:22px}.range{display:none}.kpis{gap:7px}.kpi{padding:10px;min-height:76px}.kpi-value{font-size:20px}.content-grid .panel:nth-child(2){display:block}.feed-list{display:block}.feed-item:nth-child(n){padding:11px 2px}.map-wrap{height:240px}.lower-grid{gap:10px}.panel-head{align-items:flex-start;flex-wrap:wrap}.toolbar{width:100%}.search{flex:1}.footer{flex-direction:column}.notice{align-items:flex-start}}
     .nav-external{width:100%;text-align:left;color:#9ecfe0;background:#10232f;border:1px solid #1f3b4b;padding:10px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center;text-decoration:none;font-size:13px}.nav-external:hover{background:#153041;color:#d2f5fb}.source-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:13px;margin-top:13px}.source-body{padding:13px 14px}.source-copy{margin:0 0 12px;color:#a0aec0;font-size:11px;max-width:760px}.source-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.source-link{color:#8bc3e8;text-decoration:none;font-size:10px;margin-left:auto}.source-link:hover{text-decoration:underline}.source-status{margin-top:12px;color:#aab9ca;font-size:10px}.source-status.error{color:#ff9a9d}.source-status.ok{color:#7bdfb2}.source-meta{border-top:1px solid #1f2d3e;margin-top:12px;padding-top:9px;color:#718197;font-size:9px}.quake-list{display:grid;gap:6px;margin-top:8px}.quake-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;background:#0c1622;border:1px solid #1c2c3f;border-radius:6px}.quake-place{font-size:10px;color:#d4deea}.quake-time{font-size:9px;color:#8596ab;margin-top:2px}.quake-mag{white-space:nowrap;font-size:10px;font-weight:750;color:#f0c979}.gev-features{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.gev-features span{font-size:9px;color:#9eb0c5;border:1px solid #293b50;border-radius:99px;padding:5px 8px}.gev-panel .action-btn{display:inline-flex;width:auto;text-decoration:none;margin:3px 0;padding:8px 10px}.gev-panel .source-link{margin-left:4px}@media(max-width:1050px){.source-grid{grid-template-columns:1fr}}@media(max-width:700px){.source-grid{gap:10px}.source-actions{align-items:flex-start}.source-link{margin:5px 0}.quake-row{align-items:flex-start}}
+    .globe-shell{height:410px;position:relative;background:radial-gradient(ellipse at center,#10273a,#08111c 72%);overflow:hidden}.globe-canvas{position:absolute;inset:0}.globe-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:#91a1b5;font-size:11px;pointer-events:none}.globe-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.globe-info{min-height:36px;margin-top:9px;padding:8px 10px;background:#0c1622;border:1px solid #1c2c3f;border-radius:6px;color:#bdc9d8;font-size:10px}.globe-info b{color:#e7f0fa}.source-grid{grid-template-columns:minmax(0,1.4fr) minmax(280px,.75fr)}.quake-list{max-height:270px;overflow:auto}.quake-row{cursor:pointer}.quake-row:hover{border-color:#41617e}.source-card-action{margin-top:10px;width:100%;display:block;text-align:center;text-decoration:none}@media(max-width:1050px){.source-grid{grid-template-columns:1fr}}@media(max-width:700px){.globe-shell{height:310px}}
   </style>
 </head>
 <body>
@@ -55,6 +56,12 @@
       <article class="panel"><div class="panel-head"><div><div class="panel-title">Recent activity</div><div class="panel-sub">Synthetic event feed</div></div><button class="filter" id="refresh">Refresh feed</button></div><div class="feed-list" id="feed"></div></article>
     </section>
 
+    <section class="panel" style="margin-top:13px" aria-label="Interactive public data globe">
+      <div class="panel-head"><div><div class="panel-title">Global public signals · Interactive 3D globe</div><div class="panel-sub">God’s Eye View inspired · public hazard data only · drag to rotate, scroll to zoom, select a marker for details</div></div><span class="tag low" id="globe-state">GLOBE READY</span></div>
+      <div class="globe-shell"><div id="public-globe" class="globe-canvas" role="img" aria-label="Interactive 3D globe showing public earthquake data"></div><div id="globe-empty" class="globe-empty">Loading interactive globe…</div></div>
+      <div class="source-body"><div class="globe-controls"><button class="filter" id="globe-day">Load earthquakes · 24 hours</button><button class="filter" id="globe-week">Load earthquakes · 7 days</button><button class="filter" id="globe-reset">Reset globe</button><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS source ↗</a></div><div class="globe-info" id="globe-info" role="status" aria-live="polite">Select a time window to map recent earthquakes from the USGS GeoJSON feed.</div><div class="source-meta">Only public earthquake locations are plotted. No aircraft, vessel, camera, or person tracking. Globe renderer: <a href="https://globe.gl/" target="_blank" rel="noopener noreferrer">globe.gl</a> (MIT) · base imagery by <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</div></div>
+    </section>
+
     <section class="source-grid" aria-label="Public data and external globe">
       <article class="panel"><div class="panel-head"><div><div class="panel-title">Public-source OSINT · Earthquakes</div><div class="panel-sub">USGS ComCat · recent public hazard observations</div></div><span class="tag low">SOURCE ATTRIBUTED</span></div>
         <div class="source-body"><p class="source-copy">Load a public earthquake feed on demand. These environmental events stay separate from the fictional event ledger.</p><div class="source-actions"><button class="filter" id="quakes-day">Load past 24 hours</button><button class="filter" id="quakes-week">Load past 7 days</button><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS feed catalog ↗</a></div><div id="quake-status" class="source-status" role="status" aria-live="polite">No public feed loaded. Choose a time window to fetch source data.</div><div id="quake-list" class="quake-list"></div><div id="quake-meta" class="source-meta">Source: USGS Earthquake Hazards Program · click an event for its source record.</div></div>
@@ -77,6 +84,7 @@
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
 <script>
 const records=[
  {id:'EVT-1042',time:'15:42:18',source:'GATE-02 · Site B',type:'Access event',asset:'ASSET-K7',level:'Medium',tone:'amber'},
@@ -101,6 +109,28 @@ document.getElementById('brief').addEventListener('click',()=>toast('Draft brief
 document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');toast(`${btn.textContent.trim()} view selected · demo interface`)}));
 const activity=[['amber','Access event flagged for review','GATE-02 · Site B','15:42:18'],['cyan','Synthetic token linked across records','ASSET-K7 · 2 events','15:40:02'],['red','Restricted-zone rule triggered','GATE-01 · Site A','15:18:11'],['cyan','Sensor heartbeat restored','SENS-08 · Site C','15:12:44']];
 document.getElementById('feed').innerHTML=activity.map(x=>`<div class="feed-item"><i class="feed-dot ${x[0]}"></i><div><div class="feed-title">${x[1]}</div><div class="feed-meta">${x[2]}</div></div><span class="feed-time">${x[3]}</span></div>`).join('');
+const globeEl=document.getElementById('public-globe'),globeEmpty=document.getElementById('globe-empty'),globeInfo=document.getElementById('globe-info'),globeState=document.getElementById('globe-state');
+let publicGlobe=null,globeEvents=[];
+function escapeTooltip(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function initGlobe(){
+  if(typeof Globe!=='function'){globeEmpty.textContent='The 3D globe library could not load. Check the network or use the USGS source links below.';globeState.textContent='GLOBE OFFLINE';return}
+  try{
+    publicGlobe=new Globe(globeEl,{animateIn:true,waitForGlobeReady:true})
+      .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+      .backgroundColor('rgba(0,0,0,0)')
+      .showAtmosphere(true).atmosphereColor('#4a9ac2').atmosphereAltitude(.18)
+      .pointsData([]).pointLat('lat').pointLng('lng').pointAltitude(d=>Math.min(.12,.035+(d.mag||0)*.006)).pointRadius(d=>Math.max(.16,Math.min(.55,(d.mag||1)*.09))).pointColor(d=>d.mag>=5?'#ff777c':d.mag>=3?'#f0bd68':'#60d6df').pointLabel(d=>`${escapeTooltip(d.place)} · M ${d.mag.toFixed(1)} · ${escapeTooltip(d.timeLabel)}`)
+      .ringsData([]).ringLat('lat').ringLng('lng').ringColor(d=>d.mag>=5?()=>['rgba(255,119,124,.7)','rgba(255,119,124,0)']:()=>['rgba(240,189,104,.65)','rgba(240,189,104,0)']).ringMaxRadius(d=>Math.max(.8,d.mag*.38)).ringPropagationSpeed(.8).ringRepeatPeriod(1400)
+      .onPointClick(d=>showGlobeEvent(d));
+    publicGlobe.pointOfView({lat:20,lng:0,altitude:2.35},0);
+    publicGlobe.controls().autoRotate=true;publicGlobe.controls().autoRotateSpeed=.32;
+    globeEmpty.hidden=true;globeState.textContent='GLOBE ONLINE';
+    const resize=new ResizeObserver(()=>publicGlobe&&publicGlobe.width(globeEl.clientWidth).height(globeEl.clientHeight));resize.observe(globeEl);
+  }catch(error){globeEmpty.textContent='The globe could not start in this browser. Use the USGS source link to inspect events.';globeState.textContent='GLOBE OFFLINE';console.error('Globe initialization failed',error)}
+}
+function showGlobeEvent(event){if(!event)return;publicGlobe&&publicGlobe.pointOfView({lat:event.lat,lng:event.lng,altitude:1.45},900);globeInfo.textContent=`${event.place} · Magnitude ${event.mag.toFixed(1)} · ${event.timeLabel} · source: USGS`;}
+document.getElementById('globe-reset').addEventListener('click',()=>{if(publicGlobe)publicGlobe.pointOfView({lat:20,lng:0,altitude:2.35},900);globeInfo.textContent=globeEvents.length?`Showing ${globeEvents.length} public earthquake events · select a marker for details.`:'Select a time window to map recent earthquakes from the USGS GeoJSON feed.'});
+initGlobe();
 const quakeStatus=document.getElementById('quake-status'),quakeList=document.getElementById('quake-list'),quakeMeta=document.getElementById('quake-meta');
 async function loadQuakes(period){
   const feed=period==='week'?'all_week.geojson':'all_day.geojson';
@@ -111,12 +141,14 @@ async function loadQuakes(period){
     const data=await response.json();
     if(!Array.isArray(data.features))throw new Error('The feed format was not recognized.');
     const features=data.features.slice(0,8);
-    features.forEach(feature=>{
-      const props=feature.properties||{},row=document.createElement('div'),copy=document.createElement('div'),place=document.createElement('div'),time=document.createElement('div'),mag=document.createElement('span');
+    globeEvents=features.map(feature=>{const props=feature.properties||{},coordinates=feature.geometry?.coordinates||[];return{place:props.place||'Location not provided',mag:Number.isFinite(props.mag)?Number(props.mag):0,timeLabel:props.time?new Date(props.time).toISOString().replace('T',' ').slice(0,16)+' UTC':'time unavailable',time:props.time||0,lat:Number(coordinates[1]),lng:Number(coordinates[0]),url:props.url}}).filter(event=>Number.isFinite(event.lat)&&Number.isFinite(event.lng));
+    if(publicGlobe){publicGlobe.pointsData(globeEvents).ringsData(globeEvents);globeInfo.textContent=`Showing ${globeEvents.length} public earthquake events · select a marker for details.`}
+    features.forEach((feature,index)=>{
+      const props=feature.properties||{},event=globeEvents.find(candidate=>candidate.url===props.url),row=document.createElement('div'),copy=document.createElement('div'),place=document.createElement('div'),time=document.createElement('div'),mag=document.createElement('span');
       row.className='quake-row';copy.className='quake-copy';place.className='quake-place';time.className='quake-time';mag.className='quake-mag';
       place.textContent=props.place||'Location not provided';time.textContent=props.time?new Date(props.time).toLocaleString()+' · UTC '+new Date(props.time).toISOString().slice(11,16):'Event time unavailable';mag.textContent=Number.isFinite(props.mag)?'M '+Number(props.mag).toFixed(1):'M —';
       if(typeof props.url==='string'&&props.url.startsWith('https://earthquake.usgs.gov/')){const link=document.createElement('a');link.href=props.url;link.target='_blank';link.rel='noopener noreferrer';link.className='quake-record';link.append(place,time);copy.append(link)}else copy.append(place,time);
-      row.append(copy,mag);quakeList.append(row);
+      row.append(copy,mag);row.addEventListener('click',()=>event&&showGlobeEvent(event));quakeList.append(row);
     });
     const generated=data.metadata?.generated?new Date(data.metadata.generated).toISOString():'timestamp unavailable';
     quakeStatus.className='source-status ok';quakeStatus.textContent=`Loaded ${data.metadata?.count??data.features.length} USGS events for the past ${period==='week'?'7 days':'24 hours'} · showing ${features.length}.`;
@@ -125,6 +157,8 @@ async function loadQuakes(period){
 }
 document.getElementById('quakes-day').addEventListener('click',()=>loadQuakes('day'));
 document.getElementById('quakes-week').addEventListener('click',()=>loadQuakes('week'));
+document.getElementById('globe-day').addEventListener('click',()=>loadQuakes('day'));
+document.getElementById('globe-week').addEventListener('click',()=>loadQuakes('week'));
 draw();updateClock();setInterval(updateClock,1000);
 </script>
 </body>
