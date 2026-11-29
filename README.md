@@ -2,7 +2,9 @@
 
 ## Live website
 
-[Open the Aegis Ops situational-awareness demo](https://peralta007x.github.io/Kratos/). It is a static presentation prototype with synthetic event data, a schematic map, and interactive event filtering. It is not connected to cameras, external systems, or real identities.
+[Open the Aegis Ops situational-awareness demo](https://peralta007x.github.io/Kratos/). It is a static presentation prototype with synthetic event data, a schematic map, interactive event filtering, and an on-demand USGS earthquake feed kept separate from the scenario.
+
+The dashboard links to the [official God's Eye View site](https://godseyeview.ai/) and its [GitHub project](https://github.com/bilawalsidhu/gods-eye-view) as an external globe. It does not embed or import that project's feeds. The public-source panel only fetches public earthquake event data from the USGS on request; it does not query people or private information.
 
 The repository also includes the separate local FaceMatch Studio learning prototype described below. GitHub Pages serves only the static Aegis Ops demo; the Python app is not hosted by GitHub Pages.
 
