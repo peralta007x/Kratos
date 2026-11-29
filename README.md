@@ -1,4 +1,10 @@
-# FaceMatch Studio
+# Aegis Ops Demo + FaceMatch Studio
+
+## Live website
+
+[Open the Aegis Ops situational-awareness demo](https://peralta007x.github.io/Kratos/). It is a static presentation prototype with synthetic event data, a schematic map, and interactive event filtering. It is not connected to cameras, external systems, or real identities.
+
+The repository also includes the separate local FaceMatch Studio learning prototype described below. GitHub Pages serves only the static Aegis Ops demo; the Python app is not hosted by GitHub Pages.
 
 A polished, local-only face matching demo for learning and evaluation with consenting participants. The app uses OpenCV Haar cascades to detect a single face and OpenCV's LBPH recognizer to compare it with locally enrolled face crops. It is an original implementation and is not affiliated with Tentosoft.
 
