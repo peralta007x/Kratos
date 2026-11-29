@@ -64,7 +64,7 @@
     <section class="panel" style="margin-top:13px" aria-label="Interactive public data globe">
       <div class="panel-head"><div><div class="panel-title">Global public signals · Interactive 3D globe</div><div class="panel-sub">God’s Eye View inspired · public hazard data only · drag to rotate, scroll to zoom, select a marker for details</div></div><span class="tag low" id="globe-state">GLOBE READY</span></div>
       <div class="globe-shell"><div id="public-globe" class="globe-canvas" role="img" aria-label="Interactive 3D globe showing public earthquake data"></div><div id="globe-empty" class="globe-empty">Loading interactive globe…</div></div>
-      <div class="source-body"><div class="globe-controls"><button class="filter" id="globe-day">Load earthquakes · 24 hours</button><button class="filter" id="globe-week">Load earthquakes · 7 days</button><button class="filter" id="globe-reset">Reset globe</button><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS source ↗</a></div><div class="globe-info" id="globe-info" role="status" aria-live="polite">Select a time window to map recent earthquakes from the USGS GeoJSON feed.</div><div class="source-meta">Only public earthquake locations are plotted. No aircraft, vessel, camera, or person tracking. Globe renderer: <a href="https://globe.gl/" target="_blank" rel="noopener noreferrer">globe.gl</a> (MIT) · Blue Marble imagery: <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble" target="_blank" rel="noopener noreferrer">NASA Visible Earth</a>.</div></div>
+      <div class="source-body"><div class="globe-controls"><button class="filter" id="globe-day">Load earthquakes · 24 hours</button><button class="filter" id="globe-week">Load earthquakes · 7 days</button><button class="filter" id="globe-nasa">Load NASA natural events</button><button class="filter" id="globe-reset">Reset globe</button><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS source ↗</a></div><div class="globe-info" id="globe-info" role="status" aria-live="polite">Select a time window to map recent earthquakes from the USGS GeoJSON feed.</div><div id="nasa-status" class="source-status" role="status" aria-live="polite">NASA natural events layer not loaded.</div><div id="nasa-list" class="quake-list"></div><div class="source-meta">Public earthquakes and NASA natural-event reports only. No aircraft, vessel, camera, or person tracking. Globe renderer: <a href="https://globe.gl/" target="_blank" rel="noopener noreferrer">globe.gl</a> (MIT) · Blue Marble imagery: <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble" target="_blank" rel="noopener noreferrer">NASA Visible Earth</a>.</div></div>
     </section>
 
     <section class="panel" style="margin-top:13px" aria-label="Simulated camera training wall">
@@ -127,6 +127,7 @@ document.getElementById('feed').innerHTML=activity.map(x=>`<div class="feed-item
 document.querySelectorAll('.sim-tile').forEach(tile=>tile.addEventListener('click',()=>{document.querySelectorAll('.sim-tile').forEach(item=>item.setAttribute('aria-pressed',String(item===tile)));document.getElementById('sim-title').textContent=tile.dataset.title;document.getElementById('sim-detail').textContent=tile.dataset.detail}));
 const globeEl=document.getElementById('public-globe'),globeEmpty=document.getElementById('globe-empty'),globeInfo=document.getElementById('globe-info'),globeState=document.getElementById('globe-state');
 let publicGlobe=null,globeEvents=[];
+let nasaEvents=[];
 function escapeTooltip(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function initGlobe(){
   if(typeof Globe!=='function'){globeEmpty.textContent='The 3D globe library could not load. Check the network or use the USGS source links below.';globeState.textContent='GLOBE OFFLINE';return}
@@ -135,7 +136,7 @@ function initGlobe(){
       .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
       .backgroundColor('rgba(0,0,0,0)')
       .showAtmosphere(true).atmosphereColor('#4a9ac2').atmosphereAltitude(.18)
-      .pointsData([]).pointLat('lat').pointLng('lng').pointAltitude(d=>Math.min(.12,.035+(d.mag||0)*.006)).pointRadius(d=>Math.max(.16,Math.min(.55,(d.mag||1)*.09))).pointColor(d=>d.mag>=5?'#ff777c':d.mag>=3?'#f0bd68':'#60d6df').pointLabel(d=>`${escapeTooltip(d.place)} · M ${d.mag.toFixed(1)} · ${escapeTooltip(d.timeLabel)}`)
+      .pointsData([]).pointLat('lat').pointLng('lng').pointAltitude(d=>d.kind==='nasa'?.045:Math.min(.12,.035+(d.mag||0)*.006)).pointRadius(d=>d.kind==='nasa'?.27:Math.max(.16,Math.min(.55,(d.mag||1)*.09))).pointColor(d=>d.kind==='nasa'?'#b49bff':d.mag>=5?'#ff777c':d.mag>=3?'#f0bd68':'#60d6df').pointLabel(d=>d.kind==='nasa'?`${escapeTooltip(d.title)} · ${escapeTooltip(d.category)} · ${escapeTooltip(d.timeLabel)}`:`${escapeTooltip(d.place)} · M ${d.mag.toFixed(1)} · ${escapeTooltip(d.timeLabel)}`)
       .ringsData([]).ringLat('lat').ringLng('lng').ringColor(d=>d.mag>=5?()=>['rgba(255,119,124,.7)','rgba(255,119,124,0)']:()=>['rgba(240,189,104,.65)','rgba(240,189,104,0)']).ringMaxRadius(d=>Math.max(.8,d.mag*.38)).ringPropagationSpeed(.8).ringRepeatPeriod(1400)
       .onPointClick(d=>showGlobeEvent(d));
     publicGlobe.pointOfView({lat:20,lng:0,altitude:2.35},0);
@@ -144,8 +145,9 @@ function initGlobe(){
     const resize=new ResizeObserver(()=>publicGlobe&&publicGlobe.width(globeEl.clientWidth).height(globeEl.clientHeight));resize.observe(globeEl);
   }catch(error){globeEmpty.textContent='The globe could not start in this browser. Use the USGS source link to inspect events.';globeState.textContent='GLOBE OFFLINE';console.error('Globe initialization failed',error)}
 }
-function showGlobeEvent(event){if(!event)return;publicGlobe&&publicGlobe.pointOfView({lat:event.lat,lng:event.lng,altitude:1.45},900);globeInfo.textContent=`${event.place} · Magnitude ${event.mag.toFixed(1)} · ${event.timeLabel} · source: USGS`;}
-document.getElementById('globe-reset').addEventListener('click',()=>{if(publicGlobe)publicGlobe.pointOfView({lat:20,lng:0,altitude:2.35},900);globeInfo.textContent=globeEvents.length?`Showing ${globeEvents.length} public earthquake events · select a marker for details.`:'Select a time window to map recent earthquakes from the USGS GeoJSON feed.'});
+function syncGlobeLayers(){if(publicGlobe){publicGlobe.pointsData([...globeEvents,...nasaEvents]).ringsData(globeEvents)}}
+function showGlobeEvent(event){if(!event)return;publicGlobe&&publicGlobe.pointOfView({lat:event.lat,lng:event.lng,altitude:1.45},900);globeInfo.textContent=event.kind==='nasa'?`${event.title} · ${event.category} · ${event.timeLabel} · source: NASA EONET`:`${event.place} · Magnitude ${event.mag.toFixed(1)} · ${event.timeLabel} · source: USGS`;}
+document.getElementById('globe-reset').addEventListener('click',()=>{if(publicGlobe)publicGlobe.pointOfView({lat:20,lng:0,altitude:2.35},900);globeInfo.textContent=globeEvents.length||nasaEvents.length?`Showing ${globeEvents.length} earthquakes and ${nasaEvents.length} NASA natural events · select a marker for details.`:'Select a time window or load NASA events to add public data to the globe.'});
 initGlobe();
 const quakeStatus=document.getElementById('quake-status'),quakeList=document.getElementById('quake-list'),quakeMeta=document.getElementById('quake-meta');
 async function loadQuakes(period){
@@ -158,7 +160,7 @@ async function loadQuakes(period){
     if(!Array.isArray(data.features))throw new Error('The feed format was not recognized.');
     const features=data.features.slice(0,8);
     globeEvents=features.map(feature=>{const props=feature.properties||{},coordinates=feature.geometry?.coordinates||[];return{place:props.place||'Location not provided',mag:Number.isFinite(props.mag)?Number(props.mag):0,timeLabel:props.time?new Date(props.time).toISOString().replace('T',' ').slice(0,16)+' UTC':'time unavailable',time:props.time||0,lat:Number(coordinates[1]),lng:Number(coordinates[0]),url:props.url}}).filter(event=>Number.isFinite(event.lat)&&Number.isFinite(event.lng));
-    if(publicGlobe){publicGlobe.pointsData(globeEvents).ringsData(globeEvents);if(globeEvents.length){const latest=globeEvents[0];publicGlobe.pointOfView({lat:latest.lat,lng:latest.lng,altitude:2},900);globeInfo.textContent=`Showing ${globeEvents.length} events · centered on the most recent: ${latest.place}. Select any marker for details.`}else{globeInfo.textContent='No earthquake events were returned for this time window.'}}
+    syncGlobeLayers();if(globeEvents.length){const latest=globeEvents[0];publicGlobe&&publicGlobe.pointOfView({lat:latest.lat,lng:latest.lng,altitude:2},900);globeInfo.textContent=`Showing ${globeEvents.length} earthquakes${nasaEvents.length?` and ${nasaEvents.length} NASA events`:''} · centered on ${latest.place}. Select any marker for details.`}else{globeInfo.textContent='No earthquake events were returned for this time window.'}
     features.forEach((feature,index)=>{
       const props=feature.properties||{},event=globeEvents.find(candidate=>candidate.url===props.url),row=document.createElement('div'),copy=document.createElement('div'),place=document.createElement('div'),time=document.createElement('div'),mag=document.createElement('span');
       row.className='quake-row';copy.className='quake-copy';place.className='quake-place';time.className='quake-time';mag.className='quake-mag';
@@ -175,6 +177,21 @@ document.getElementById('quakes-day').addEventListener('click',()=>loadQuakes('d
 document.getElementById('quakes-week').addEventListener('click',()=>loadQuakes('week'));
 document.getElementById('globe-day').addEventListener('click',()=>loadQuakes('day'));
 document.getElementById('globe-week').addEventListener('click',()=>loadQuakes('week'));
+const nasaStatus=document.getElementById('nasa-status'),nasaList=document.getElementById('nasa-list');
+async function loadNasaEvents(){
+  nasaStatus.className='source-status';nasaStatus.textContent='Fetching NASA EONET open natural-event feed…';nasaList.replaceChildren();
+  try{
+    const response=await fetch('https://eonet.gsfc.nasa.gov/api/v3/events/geojson?status=open&limit=100',{headers:{Accept:'application/geo+json, application/json'},cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw new Error(`NASA EONET returned HTTP ${response.status}`);
+    const data=await response.json();if(!Array.isArray(data.features))throw new Error('The NASA event feed format was not recognized.');
+    const all=data.features.map(feature=>{const props=feature.properties||{},coordinates=feature.geometry?.coordinates||[],category=Array.isArray(props.categories)?props.categories[0]?.title:'Natural event';return{kind:'nasa',title:props.title||'Natural event',category:category||'Natural event',timeLabel:props.date||props.geometryDates?.[0]||'date unavailable',lat:Number(coordinates[1]),lng:Number(coordinates[0]),url:props.link}}).filter(event=>Number.isFinite(event.lat)&&Number.isFinite(event.lng));
+    nasaEvents=all;syncGlobeLayers();
+    nasaStatus.className='source-status ok';nasaStatus.textContent=`Loaded ${data.features.length} open NASA EONET reports · ${all.length} point locations mapped.`;
+    all.slice(0,8).forEach(event=>{const row=document.createElement('div'),copy=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div'),tag=document.createElement('span');row.className='quake-row';copy.className='quake-copy';title.className='quake-place';meta.className='quake-time';tag.className='quake-mag';title.textContent=event.title;meta.textContent=`${event.category} · ${event.timeLabel}`;tag.textContent='NASA';copy.append(title,meta);row.append(copy,tag);row.addEventListener('click',()=>showGlobeEvent(event));nasaList.append(row)});
+    if(all.length){const latest=all[0];publicGlobe&&publicGlobe.pointOfView({lat:latest.lat,lng:latest.lng,altitude:2},900);globeInfo.textContent=`Showing ${all.length} NASA natural-event locations${globeEvents.length?` with ${globeEvents.length} earthquakes`:''} · centered on ${latest.title}. Select any marker for details.`}
+  }catch(error){nasaStatus.className='source-status error';nasaStatus.textContent=`Could not load NASA public data: ${error.message||'network error'}. Open the NASA event catalog to check availability.`}
+}
+document.getElementById('globe-nasa').addEventListener('click',loadNasaEvents);
 draw();updateClock();setInterval(updateClock,1000);
 </script>
 </body>
