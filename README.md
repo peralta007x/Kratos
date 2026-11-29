@@ -8,6 +8,10 @@ The public globe is inspired by the 3D globe interaction in [God's Eye View](htt
 
 The demo includes source-literacy and general civilian safety notes. It does not provide military or tactical guidance, or copy code from other projects.
 
+## Synthetic ontology explorer
+
+The dashboard includes an original, local graph view for browsing fictional site, sensor, event, and scenario-token records, with selectable objects, properties, relationships, and a JSON preview. It is conceptually informed by Palantir's [Defense Ontology Explorer example](https://github.com/palantir/defense-sdk-examples/tree/develop/Defense-Ontology-Explorer-App), but does not reuse its source code or connect to Palantir Foundry/OSDK. The upstream example is Apache-2.0 licensed and requires a configured Foundry environment with the Defense Ontology installed; this GitHub Pages demo has neither.
+
 The repository also includes the separate local FaceMatch Studio learning prototype described below. GitHub Pages serves only the static Aegis Ops demo; the Python app is not hosted by GitHub Pages.
 
 A polished, local-only face matching demo for learning and evaluation with consenting participants. The app uses OpenCV Haar cascades to detect a single face and OpenCV's LBPH recognizer to compare it with locally enrolled face crops. It is an original implementation and is not affiliated with Tentosoft.
